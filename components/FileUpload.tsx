@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { Upload, FileText, CheckCircle, AlertCircle, Sparkles } from 'lucide-react';
+import { Upload, FileText, CheckCircle, AlertCircle } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { DataEntity, ValidationError } from '@/app/page';
 import { validateData } from '@/lib/validation';
@@ -81,7 +81,12 @@ export function FileUpload({ onDataLoaded, onValidationErrors }: FileUploadProps
       uploadedFile.type = determineFileType(file.name, headers);
       
       // Use AI to clean and map the data
-      const cleanedData = await parseWithAI(rawData, uploadedFile.type);
+      // const cleanedData = await parseWithAI(rawData, uploadedFile.type);
+      const cleanedData = await parseWithAI(
+  rawData,
+  uploadedFile.type === "unknown" ? "clients" : uploadedFile.type
+);
+
       uploadedFile.data = cleanedData;
       
       // Step 4: Complete
@@ -106,9 +111,15 @@ export function FileUpload({ onDataLoaded, onValidationErrors }: FileUploadProps
       processedFiles.push(processed);
       setFiles(prev => [...prev, processed]);
       
+      // if (processed.status === 'complete') {
+      //   onDataLoaded(processed.type, processed.data);
+      // }
       if (processed.status === 'complete') {
-        onDataLoaded(processed.type, processed.data);
-      }
+  const safeType: 'clients' | 'workers' | 'tasks' =
+    processed.type === 'unknown' ? 'clients' : processed.type;
+  onDataLoaded(safeType, processed.data);
+}
+
     }
 
     // Run validation on all uploaded data
