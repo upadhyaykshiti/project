@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Target, RotateCcw, Save } from 'lucide-react';
 
 interface PrioritizationPanelProps {
   priorities: Record<string, number>;
@@ -135,7 +134,14 @@ export function PrioritizationPanel({ priorities, onPrioritiesUpdate }: Prioriti
   const [selectedPreset, setSelectedPreset] = useState<string>('');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
-  const currentPriorities = { ...priorityItems.reduce((acc, item) => ({ ...acc, [item.key]: item.defaultValue }), {}), ...priorities };
+  // const currentPriorities = { ...priorityItems.reduce((acc, item) => ({ ...acc, [item.key]: item.defaultValue }), {}), ...priorities };
+const currentPriorities: Record<string, number> = {
+    ...priorityItems.reduce<Record<string, number>>((acc, item) => {
+      acc[item.key] = item.defaultValue;
+      return acc;
+    }, {}),
+    ...priorities
+  };
 
   const updatePriority = (key: string, value: number[]) => {
     const newPriorities = { ...currentPriorities, [key]: value[0] };
@@ -254,3 +260,95 @@ export function PrioritizationPanel({ priorities, onPrioritiesUpdate }: Prioriti
     </div>
   );
 }
+
+// import React, { useState } from "react";
+
+// interface PriorityItem {
+//   key: string;
+//   label: string;
+//   defaultValue: number;
+// }
+
+// interface Presets {
+//   [presetName: string]: Record<string, number>;
+// }
+
+// interface Props {
+//   priorityItems: PriorityItem[];
+//   priorities: Record<string, number>;
+//   updatePriority: (key: string, value: number) => void;
+// }
+
+// export default function PrioritizationPanel({
+//   priorityItems,
+//   priorities,
+//   updatePriority
+// }: Props) {
+//   // Example presets - adjust as needed
+//   const presets: Presets = {
+//     balanced: {
+//       importance: 5,
+//       urgency: 5
+//     },
+//     highImpact: {
+//       importance: 9,
+//       urgency: 4
+//     }
+//   };
+
+//   // ✅ FIX: Explicitly typed as Record<string, number>
+//   const currentPriorities: Record<string, number> = {
+//     ...priorityItems.reduce<Record<string, number>>((acc, item) => {
+//       acc[item.key] = item.defaultValue;
+//       return acc;
+//     }, {}),
+//     ...priorities
+//   };
+
+//   const [selectedPreset, setSelectedPreset] = useState<string>("");
+
+//   const applyPreset = (presetName: string) => {
+//     const presetValues = presets[presetName];
+//     if (presetValues) {
+//       Object.entries(presetValues).forEach(([key, value]) => {
+//         updatePriority(key, value);
+//       });
+//       setSelectedPreset(presetName);
+//     }
+//   };
+
+//   return (
+//     <div>
+//       <h2>Prioritization Panel</h2>
+//       <div>
+//         {priorityItems.map((item) => (
+//           <div key={item.key}>
+//             <label>{item.label}</label>
+//             <input
+//               type="number"
+//               value={currentPriorities[item.key]}
+//               onChange={(e) =>
+//                 updatePriority(item.key, Number(e.target.value))
+//               }
+//             />
+//           </div>
+//         ))}
+//       </div>
+
+//       <div>
+//         <h3>Presets</h3>
+//         {Object.keys(presets).map((presetName) => (
+//           <button
+//             key={presetName}
+//             onClick={() => applyPreset(presetName)}
+//             style={{
+//               fontWeight: presetName === selectedPreset ? "bold" : "normal"
+//             }}
+//           >
+//             {presetName}
+//           </button>
+//         ))}
+//       </div>
+//     </div>
+//   );
+// }
