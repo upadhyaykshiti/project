@@ -30,7 +30,7 @@ export function NaturalLanguageSearch({ onSearch, isSearching, results }: Natura
     }
   };
 
-  const useExample = (exampleQuery: string) => {
+  const handleExample = (exampleQuery: string) => {
     setQuery(exampleQuery);
     onSearch(exampleQuery);
   };
@@ -71,7 +71,7 @@ export function NaturalLanguageSearch({ onSearch, isSearching, results }: Natura
                 key={index}
                 variant="outline"
                 className="cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition-colors"
-                onClick={() => useExample(example)}
+                onClick={() => handleExample(example)}
               >
                 {example}
               </Badge>

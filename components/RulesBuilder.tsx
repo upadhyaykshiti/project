@@ -3,12 +3,11 @@
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BusinessRule, DataEntity } from '@/app/page';
-import { Settings, Plus, Trash2, Sparkles, Lightbulb } from 'lucide-react';
+import {Trash2} from 'lucide-react';
 
 interface RulesBuilderProps {
   rules: BusinessRule[];
@@ -194,7 +193,7 @@ export function RulesBuilder({ rules, clients, workers, tasks, onRulesUpdate }: 
                       <p className="text-sm text-gray-600 mb-3">{rule.description}</p>
                       {rule.config.originalText && (
                         <div className="text-xs text-gray-500 bg-white p-2 rounded border">
-                          <span className="font-medium">Original input:</span> "{rule.config.originalText}"
+                          <span className="font-medium">Original input:</span> &quot;{rule.config.originalText}&quot;
                         </div>
                       )}
                     </div>

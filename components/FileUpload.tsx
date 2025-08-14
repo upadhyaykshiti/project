@@ -100,40 +100,35 @@ export function FileUpload({ onDataLoaded, onValidationErrors }: FileUploadProps
       return uploadedFile;
     }
   };
-
-  const onDrop = useCallback(async (acceptedFiles: File[]) => {
-    setIsProcessing(true);
+const onDrop = useCallback(async (acceptedFiles: File[]) => {
+  setIsProcessing(true);
+  
+  const processedFiles: UploadedFile[] = [];
+  
+  for (const file of acceptedFiles) {
+    const processed = await processFile(file);
+    processedFiles.push(processed);
+    setFiles(prev => [...prev, processed]);
     
-    const processedFiles: UploadedFile[] = [];
-    
-    for (const file of acceptedFiles) {
-      const processed = await processFile(file);
-      processedFiles.push(processed);
-      setFiles(prev => [...prev, processed]);
-      
-      // if (processed.status === 'complete') {
-      //   onDataLoaded(processed.type, processed.data);
-      // }
-      if (processed.status === 'complete') {
-  const safeType: 'clients' | 'workers' | 'tasks' =
-    processed.type === 'unknown' ? 'clients' : processed.type;
-  onDataLoaded(safeType, processed.data);
-}
-
+    if (processed.status === 'complete') {
+      const safeType: 'clients' | 'workers' | 'tasks' =
+        processed.type === 'unknown' ? 'clients' : processed.type;
+      onDataLoaded(safeType, processed.data);
     }
+  }
 
-    // Run validation on all uploaded data
-    const allData = {
-      clients: processedFiles.filter(f => f.type === 'clients').flatMap(f => f.data),
-      workers: processedFiles.filter(f => f.type === 'workers').flatMap(f => f.data),
-      tasks: processedFiles.filter(f => f.type === 'tasks').flatMap(f => f.data)
-    };
+  const allData = {
+    clients: processedFiles.filter(f => f.type === 'clients').flatMap(f => f.data),
+    workers: processedFiles.filter(f => f.type === 'workers').flatMap(f => f.data),
+    tasks: processedFiles.filter(f => f.type === 'tasks').flatMap(f => f.data)
+  };
 
-    const errors = validateData(allData.clients, allData.workers, allData.tasks);
-    onValidationErrors(errors);
-    
-    setIsProcessing(false);
-  }, [onDataLoaded, onValidationErrors]);
+  const errors = validateData(allData.clients, allData.workers, allData.tasks);
+  onValidationErrors(errors);
+  
+  setIsProcessing(false);
+}, [onDataLoaded, onValidationErrors, processFile]); 
+
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
